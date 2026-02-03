@@ -1,0 +1,61 @@
+rules_version = '2';
+
+service cloud.firestore {
+match /databases/{database}/documents {
+
+// Default: Lock down all collections unless explicitly allowed
+match /{document=**} {
+  allow read, write: if false;
+}
+
+// --- Users Collection Rules ---
+match /users/{userId} {
+  // 1. A user can read their own public profile
+  allow read: if request.auth != null && request.auth.uid == userId;
+
+  // 2. A user can create their own profile (e.g., during signup)
+  allow create: if request.auth != null && request.auth.uid == userId;
+
+  // 3. A user can update their *own* profile data (e.g., name, fcmToken)
+  // We prevent them from touching critical subcollections directly in this rule
+  allow update: if request.auth != null && request.auth.uid == userId
+                && request.resource.data.keys().disjoint(['trustedContacts', 'alerts', 'receivedAlerts']);
+
+  // --- TrustedContacts Subcollection Rules ---
+  match /trustedContacts/{contactId} {
+    // Allow user to read their own contacts (Needed for Enhancement 1)
+    allow read: if request.auth != null && request.auth.uid == userId;
+    
+    // Allow user to update (rename) contacts
+    allow update: if request.auth != null && request.auth.uid == userId;
+    
+    // Deny create/delete (These must go through the backend for validation)
+    allow create, delete: if false;
+  }
+
+  // --- Alerts Subcollection Rules (Enhancement 2) ---
+  // This stores the history of alerts sent BY the user
+  match /alerts/{alertId} {
+    // ALLOW: The owner can read their own alert history.
+    // ALLOW: ANY authenticated user can read an alert if they have the ID.
+    // (This allows guardians to view the alert details when they tap the notification).
+    allow read: if request.auth != null;
+
+    // DENY: Only backend can create/write alerts.
+    allow write: if false;
+  }
+
+  // --- Received Alerts Subcollection Rules (Enhancement 3) ---
+  // This stores the history of alerts RECEIVED by the user (as a guardian)
+  match /receivedAlerts/{alertId} {
+    // ALLOW: User can read alerts they have received (for Notification Center)
+    allow read: if request.auth != null && request.auth.uid == userId;
+    
+    // DENY: Only backend can write here
+    allow write: if false;
+  }
+}
+
+
+}
+}

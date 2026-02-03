@@ -1,0 +1,26 @@
+{
+    "flutter": {
+        "platforms": {
+            "android": {
+                "default": {
+                    "projectId": "womensafetyapp-fyp-73d70",
+                    "appId": "1:83880597709:android:8c4e42b5ed17592dea7184",
+                    "fileOutput": "android/app/google-services.json"
+                }
+            },
+            "dart": {
+                "lib/firebase_options.dart": {
+                    "projectId": "womensafetyapp-fyp-73d70",
+                    "configurations": {
+                        "android": "1:83880597709:android:8c4e42b5ed17592dea7184",
+                        "ios": "1:83880597709:ios:d7f9dd4344c3d56aea7184"
+                    }
+                }
+            }
+        }
+    },
+    "firestore": {
+        "rules": "firestore.rules",
+        "indexes": "firestore.indexes.json"
+    }
+}
